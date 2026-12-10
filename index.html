@@ -216,7 +216,7 @@ h2{font:500 clamp(30px,4.4vw,40px)/1.15 var(--cin);color:var(--brass);letter-spa
 .sign label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sign input{flex:1 1 240px;min-height:48px;padding:0 16px;font:16px var(--ui);color:var(--ghost);background:var(--void);border:1px solid var(--mbrass);border-radius:2px}
 .sign input::placeholder{color:var(--mist)}.sign input:focus{border-color:var(--lit);outline:none;box-shadow:0 0 0 1px var(--lit)}
-.sign .btn{flex:0 0 auto}
+.sign .btn{flex:0 0 auto}.sign .btn[disabled]{opacity:.6;cursor:wait}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.msg.err{color:#E8A6A0}
 .msg{min-height:1.6em;margin:16px 0 0;font-size:15px;color:var(--champ)}
 .news .fine{font-size:13px;color:var(--mist);margin:6px 0 0}
 @media(max-width:480px){.sign .btn{flex:1 1 100%}}
@@ -226,10 +226,10 @@ h2{font:500 clamp(30px,4.4vw,40px)/1.15 var(--cin);color:var(--brass);letter-spa
     <p class="kicker">News</p>
     <h2 id="news-h">Be there when it opens.</h2>
     <p class="sub">Release news, cover reveals and the occasional dispatch from the Ward&rsquo;s archive. Nothing else.</p>
-    <!-- To go live: set action to your newsletter's form URL (e.g. https://buttondown.com/api/emails/embed-subscribe/YOUR-NAME) and delete data-pending -->
-    <form class="sign" id="signup" action="" method="post" target="_blank" data-pending>
+    <form class="sign" id="signup" novalidate>
       <label for="email">Email address</label>
       <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <button class="btn pri" type="submit">Notify me</button>
     </form>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
@@ -253,14 +253,27 @@ h2{font:500 clamp(30px,4.4vw,40px)/1.15 var(--cin);color:var(--brass);letter-spa
 <script>
 {
   document.getElementById('yr').textContent = new Date().getFullYear();
+  const SB_URL = 'https://olgqpmbuxiihswlmjdpf.supabase.co';
+  const SB_KEY = 'sb_publishable_FEhfDe6ntfuT0CDDvxxccw_L3WZujKv';
   const f = document.getElementById('signup'), m = document.getElementById('msg');
-  f.addEventListener('submit', e => {
-    if (f.hasAttribute('data-pending') || !f.getAttribute('action')) {
-      e.preventDefault();
-      m.textContent = 'Signups open soon. Check back shortly.';
-    } else {
-      setTimeout(() => { m.textContent = 'Check your inbox to confirm.'; f.reset(); }, 300);
-    }
+  const say = (t, err) => { m.textContent = t; m.classList.toggle('err', !!err); };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = f.email.value.trim().toLowerCase();
+    if (f.website.value) { say('Thank you. You\u2019re on the list.'); f.reset(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('Please enter a valid email address.', true); f.email.focus(); return; }
+    const b = f.querySelector('button'); b.disabled = true; say('Sending\u2026');
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/subscribers', {
+        method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email, source: location.hostname || 'voidandtime.com' })
+      });
+      if (r.ok || r.status === 409) { say('Thank you. You\u2019re on the list.'); f.reset(); }
+      else throw new Error(r.status);
+    } catch (err) {
+      say('Something went wrong. Please try again in a moment.', true);
+    } finally { b.disabled = false; }
   });
   const links = [...document.querySelectorAll('.nav ul a')];
   const io = new IntersectionObserver(es => {

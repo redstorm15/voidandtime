@@ -20,14 +20,11 @@ Static site for *The Breach of Void and Time* by Nick Foster. Plain HTML/CSS wit
    - `CNAME` record for `www`: `YOUR-GITHUB-USERNAME.github.io`
 5. Once DNS resolves, check **Enforce HTTPS**.
 
-## Turn on the newsletter signup
+## Newsletter signup
 
-Create a free list (Buttondown, Kit or MailerLite). In `index.html`, find `<form class="sign" id="signup"`:
+The form in `index.html` posts emails to the `subscribers` table in Supabase (project `olgqpmbuxiihswlmjdpf`), using the public publishable key. Row-level security allows insert only, so visitors can't read the list. Duplicate emails are ignored, and a hidden honeypot field catches bots.
 
-- set `action` to the list's embed form URL (for Buttondown: `https://buttondown.com/api/emails/embed-subscribe/YOUR-NAME`)
-- delete the `data-pending` attribute
-
-Until you do this, the form shows "Signups open soon."
+To see or export the list, open Supabase → Table Editor → `subscribers` → Export to CSV.
 
 ## Before launch
 
