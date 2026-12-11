@@ -1,6 +1,6 @@
 # voidandtime.com
 
-Static site for *The Breach of Void and Time* by Nick Foster. Plain HTML/CSS with no build step, hosted on GitHub Pages.
+Static site for *The Breach of Void and Time* by Nick R. Foster. Plain HTML/CSS with no build step, hosted on GitHub Pages.
 
 ## Files
 
